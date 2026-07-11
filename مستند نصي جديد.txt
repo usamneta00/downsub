@@ -1,0 +1,28 @@
+
+
+## 🍪 خطوات إضافة Cookies إلى Railway
+
+### الخطوة 1 — تصدير Cookies من المتصفح
+1. ثبّت إضافة **[Get cookies.txt LOCALLY](https://chrome.google.com/webstore/detail/get-cookiestxt-locally/cclelndahbckbenkjhflpdbgdldlbecc)** في Chrome
+2. افتح **[youtube.com](https://youtube.com)** وتأكد أنك **مسجّل دخول**
+3. اضغط على الإضافة ← **"Export"** ← احفظ الملف باسم `cookies.txt` في مجلد `C:\Users\lenovo\Desktop\t`
+
+### الخطوة 2 — تحويل الملف إلى Base64 (شغّل هذا الأمر في PowerShell)
+```powershell
+[Convert]::ToBase64String(
+  [System.IO.File]::ReadAllBytes('C:\Users\lenovo\Desktop\t\cookies.txt')
+) | Out-File -FilePath 'C:\Users\lenovo\Desktop\t\cookies_b64.txt' -Encoding ASCII
+```
+سيُنشئ ملف `cookies_b64.txt` — افتحه وانسخ كل المحتوى
+
+### الخطوة 3 — أضف المتغير في Railway
+1. افتح مشروعك على **railway.app**
+2. اضغط على الخدمة ← تبويب **Variables**
+3. أضف متغيراً جديداً:
+   - **Name:** `YOUTUBE_COOKIES`
+   - **Value:** *(الصق محتوى `cookies_b64.txt` كاملاً)*
+4. اضغط **Save** — Railway سيعيد النشر تلقائياً
+
+---
+
+> **⚠️ تنبيه:** Cookies تنتهي صلاحيتها بعد فترة. إذا ظهر الخطأ مجدداً لاحقاً، كرر العملية وصدّر cookies جديدة.

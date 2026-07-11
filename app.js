@@ -331,45 +331,102 @@ function cleanSubtitleText(rawText) {
   if (!rawText) return "";
 
   let text = String(rawText);
-
   text = text.replace(/\r/g, "\n");
 
-  text = text.replace(/^WEBVTT.*$/gim, "");
+  // إذا كان الملف يحتوي على توقيتات أو ترويسة VTT، نقوم بالمعالجة الذكية لتفادي التكرار الناجم عن الـ roll-up
+  if (text.includes("WEBVTT") || text.includes("-->")) {
+    const blocks = text.split(/\n\s*\n/);
+    let accumulatedText = "";
 
-  text = text.replace(/Kind:.*$/gim, "");
-  text = text.replace(/Language:.*$/gim, "");
+    for (let block of blocks) {
+      let lines = block.split("\n").map(line => line.trim());
+      
+      // تصفية الأسطر وحذف الترويسات والتوقيتات
+      lines = lines.filter(line => {
+        if (!line) return false;
+        if (line.startsWith("WEBVTT")) return false;
+        if (line.startsWith("Kind:")) return false;
+        if (line.startsWith("Language:")) return false;
+        if (/^\d+$/.test(line)) return false;
+        if (line.includes("-->")) return false;
+        return true;
+      });
 
-  text = text.replace(/^\d+\s*$/gm, "");
+      if (lines.length === 0) continue;
 
-  text = text.replace(
-    /\d{1,2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[,.]\d{3}.*$/gm,
-    ""
-  );
+      // تنظيف وسوم HTML وفك الرموز الخاصة
+      const blockText = lines
+        .map(line => {
+          let clean = line.replace(/<[^>]+>/g, "");
+          return decodeHtmlEntities(clean).trim();
+        })
+        .filter(Boolean)
+        .join(" ");
 
-  text = text.replace(
-    /\d{1,2}:\d{2}[,.]\d{3}\s*-->\s*\d{1,2}:\d{2}[,.]\d{3}.*$/gm,
-    ""
-  );
+      if (!blockText) continue;
 
-  text = text.replace(/<[^>]+>/g, "");
+      // دمج النص الجديد مع النص المتراكم مع إزالة التداخل والكلمات المكررة بسبب حركة النص التلقائية
+      accumulatedText = mergeWithOverlap(accumulatedText, blockText);
+    }
+    
+    text = accumulatedText;
+  } else {
+    // معالجة افتراضية بسيطة في حال لم يتم التعرف على بنية VTT كاملة
+    text = text.replace(/^WEBVTT.*$/gim, "");
+    text = text.replace(/Kind:.*$/gim, "");
+    text = text.replace(/Language:.*$/gim, "");
+    text = text.replace(/^\d+\s*$/gm, "");
+    text = text.replace(/\d{1,2}:\d{2}:\d{2}[,.]\d{3}\s*-->\s*\d{1,2}:\d{2}:\d{2}[,.]\d{3}.*$/gm, "");
+    text = text.replace(/\d{1,2}:\d{2}[,.]\d{3}\s*-->\s*\d{1,2}:\d{2}[,.]\d{3}.*$/gm, "");
+    text = text.replace(/<[^>]+>/g, "");
+    text = decodeHtmlEntities(text);
+    
+    const lines = text
+      .split("\n")
+      .map(line => line.trim())
+      .filter(line => {
+        if (!line) return false;
+        if (/^\d+$/.test(line)) return false;
+        if (/^[-_]{2,}$/.test(line)) return false;
+        return true;
+      });
 
-  text = decodeHtmlEntities(text);
-
-  const lines = text
-    .split("\n")
-    .map(line => line.trim())
-    .filter(line => {
-      if (!line) return false;
-      if (/^\d+$/.test(line)) return false;
-      if (/^[-_]{2,}$/.test(line)) return false;
-      return true;
-    });
-
-  text = lines.join(" ");
+    text = lines.join(" ");
+  }
 
   text = text.replace(/\s+/g, " ").trim();
-
   return removeRepeatedSubtitleLines(text);
+}
+
+// ==================================================
+// دمج نصين مع إزالة التداخل اللفظي المتكرر (Overlap)
+// ==================================================
+function mergeWithOverlap(a, b) {
+  a = a.trim();
+  b = b.trim();
+  if (!a) return b;
+  if (!b) return a;
+
+  const wordsA = a.split(/\s+/);
+  const wordsB = b.split(/\s+/);
+
+  const maxOverlap = Math.min(wordsA.length, wordsB.length);
+  for (let len = maxOverlap; len > 0; len--) {
+    const subA = wordsA.slice(wordsA.length - len).join(" ");
+    const subB = wordsB.slice(0, len).join(" ");
+    if (subA === subB) {
+      return wordsA.concat(wordsB.slice(len)).join(" ");
+    }
+  }
+
+  const maxCharOverlap = Math.min(a.length, b.length);
+  for (let len = maxCharOverlap; len > 0; len--) {
+    if (a.endsWith(b.substring(0, len))) {
+      return a + b.substring(len);
+    }
+  }
+
+  return a + " " + b;
 }
 
 // ==================================================
@@ -401,9 +458,7 @@ function removeRepeatedSubtitleLines(text) {
   }
 
   return result.join(" ").trim();
-}
-
-// ==================================================
+}// ==================================================
 // تقسيم النص الكامل إلى فقرات بدون تلخيص
 // هذه أهم دالة في النسخة الجديدة
 // ==================================================
