@@ -1,0 +1,16 @@
+{
+  "name": "deep-strategic-scanner",
+  "version": "1.0.0",
+  "description": "أداة استخراج ترجمة يوتيوب وتقسيمها لفقرات مع بروم بحث",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

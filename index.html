@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>استخراج ترجمة يوتيوب وتقسيمها إلى فقرات كاملة</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <main class="page">
+
+    <section class="hero">
+      <h1>استخراج الترجمة العربية من يوتيوب</h1>
+      <p>
+        أدخل رابط فيديو يوتيوب، وسيقوم البرنامج بجلب الترجمة العربية، ثم تقسيم النص الكامل إلى فقرات بدون تلخيص، مع إضافة بروم البحث بعد كل فقرة.
+      </p>
+    </section>
+
+    <section class="panel">
+
+      <div class="field">
+        <label for="youtubeUrl">رابط فيديو يوتيوب</label>
+        <input
+          id="youtubeUrl"
+          type="text"
+          placeholder="مثال: https://www.youtube.com/watch?v=xxxxxxxxxxx"
+        />
+      </div>
+
+      <div class="settings-grid">
+
+        <div class="field">
+          <label for="paragraphSize">حجم الفقرة</label>
+          <select id="paragraphSize">
+            <option value="700">قصيرة نسبياً - حوالي 700 حرف</option>
+            <option value="1000" selected>متوسطة - حوالي 1000 حرف</option>
+            <option value="1400">طويلة - حوالي 1400 حرف</option>
+            <option value="1800">طويلة جداً - حوالي 1800 حرف</option>
+          </select>
+        </div>
+
+        <div class="field checkbox-field">
+          <label>
+            <input id="showRawTranscript" type="checkbox" />
+            عرض النص الخام الكامل
+          </label>
+        </div>
+
+      </div>
+
+      <div class="actions">
+        <button id="startBtn">ابدأ المعالجة</button>
+        <button id="clearBtn" class="dark-btn">مسح النتائج</button>
+      </div>
+
+      <div id="status" class="status hidden"></div>
+
+    </section>
+
+    <section id="rawSection" class="raw-section hidden">
+      <div class="section-header">
+        <h2>النص الخام الكامل من الترجمة</h2>
+        <button id="copyRawBtn" class="dark-btn">نسخ النص الخام</button>
+      </div>
+
+      <textarea id="rawTranscript" readonly></textarea>
+    </section>
+
+    <section id="resultsSection" class="results-section hidden">
+
+      <div class="section-header">
+        <h2>الفقرات الجاهزة للنسخ</h2>
+
+        <div class="header-actions">
+          <span id="paragraphCount" class="counter">0 فقرة</span>
+          <button id="copyAllBtn1" class="green-btn">نسخ كل الفقرات بالبروم 1</button>
+          <button id="copyAllBtn2" class="dark-btn">نسخ كل الفقرات بالبروم 2</button>
+          <button id="copyAllBtn3" class="blue-btn">نسخ كل الفقرات بالبروم 3</button>
+        </div>
+      </div>
+
+      <div id="cardsContainer" class="cards-container"></div>
+
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
