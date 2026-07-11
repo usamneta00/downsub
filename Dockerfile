@@ -1,15 +1,17 @@
 # استخدام Node.js 20 على Debian Slim
 FROM node:20-slim
 
-# تثبيت yt-dlp كـ binary مستقل + ffmpeg
+# تثبيت Python3 + pip + ffmpeg + أدوات مساعدة
 RUN apt-get update && \
-    apt-get install -y --no-install-recommends ffmpeg curl ca-certificates && \
+    apt-get install -y --no-install-recommends \
+    python3 \
+    python3-pip \
+    ffmpeg \
+    ca-certificates && \
     rm -rf /var/lib/apt/lists/*
 
-# تحميل yt-dlp binary الرسمي مباشرة
-RUN curl -L https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
-    -o /usr/local/bin/yt-dlp && \
-    chmod a+rx /usr/local/bin/yt-dlp
+# تثبيت yt-dlp عبر pip (الطريقة الأكثر استقراراً)
+RUN pip3 install yt-dlp --break-system-packages
 
 # التحقق من التثبيت
 RUN yt-dlp --version
