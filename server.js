@@ -81,6 +81,8 @@ function getTranscript(youtubeUrl) {
       "--no-playlist",       // فيديو واحد فقط
       "--no-warnings",
       "--no-check-formats",  // تجاوز التحقق من صيغة الفيديو
+      "--ignore-no-formats-error", // تجاهل خطأ عدم وجود صيغ مدعومة
+      "-f", "ba",           // اطلب أفضل صوت فقط لتجنب طلب صيغ معقدة
       "-o", outputTemplate,
     ];
 
