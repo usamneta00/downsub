@@ -80,6 +80,7 @@ function getTranscript(youtubeUrl) {
       "--skip-download",     // لا تحمل الفيديو
       "--no-playlist",       // فيديو واحد فقط
       "--no-warnings",
+      "--no-check-formats",  // تجاوز التحقق من صيغة الفيديو
       "-o", outputTemplate,
     ];
 
