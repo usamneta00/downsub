@@ -14,6 +14,31 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname)));
 
 // ==================================================
+// تحميل ملف Cookies من Environment Variable
+// YOUTUBE_COOKIES = محتوى cookies.txt مشفراً بـ Base64
+// ==================================================
+const COOKIES_FILE = path.join(os.tmpdir(), "yt_cookies.txt");
+let hasCookies = false;
+
+function prepareCookies() {
+  const cookiesBase64 = process.env.YOUTUBE_COOKIES;
+  if (!cookiesBase64) {
+    console.log("[cookies] لا يوجد YOUTUBE_COOKIES — سيعمل بدون كوكيز");
+    return;
+  }
+  try {
+    const content = Buffer.from(cookiesBase64.trim(), "base64").toString("utf8");
+    fs.writeFileSync(COOKIES_FILE, content, "utf8");
+    hasCookies = true;
+    console.log("[cookies] ✅ تم تحميل ملف الكوكيز بنجاح");
+  } catch (e) {
+    console.error("[cookies] ❌ خطأ في فك تشفير الكوكيز:", e.message);
+  }
+}
+
+prepareCookies();
+
+// ==================================================
 // استخراج معرّف الفيديو من الرابط
 // ==================================================
 function extractVideoId(url) {
@@ -56,8 +81,17 @@ function getTranscript(youtubeUrl) {
       "--no-playlist",       // فيديو واحد فقط
       "--no-warnings",
       "-o", outputTemplate,
-      youtubeUrl
     ];
+
+    // إضافة ملف الكوكيز إذا كان متاحاً
+    if (hasCookies) {
+      args.push("--cookies", COOKIES_FILE);
+      console.log("[yt-dlp] ✅ يعمل مع كوكيز YouTube");
+    } else {
+      console.log("[yt-dlp] ⚠️ يعمل بدون كوكيز");
+    }
+
+    args.push(youtubeUrl);
 
     console.log(`[yt-dlp] جاري جلب ترجمة: ${youtubeUrl}`);
 
@@ -65,7 +99,10 @@ function getTranscript(youtubeUrl) {
       if (error) {
         cleanup(tmpDir);
         console.error("[yt-dlp] خطأ:", error.message);
-        return reject(new Error("فشل تشغيل yt-dlp: " + error.message));
+        const msg = error.message.includes("Sign in")
+          ? "YouTube يطلب تسجيل الدخول. أضف YOUTUBE_COOKIES في إعدادات Railway."
+          : "فشل تشغيل yt-dlp: " + error.message;
+        return reject(new Error(msg));
       }
 
       // البحث عن ملف الترجمة المُنشأ
